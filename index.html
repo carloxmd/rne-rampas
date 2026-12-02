@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rampa · Del desnivel a la rampa</title>
+<meta name="description" content="Calcula y verifica la longitud de rampas peatonales y vehiculares según el Reglamento Nacional de Edificaciones (NT A.120 y A.010).">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="./" aria-label="rampa.">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18M3 18L17 8v10"/></svg>
+    </span>
+    <span class="brand-name">rampa.</span>
+    <span class="ver">v1.0</span>
+  </a>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">Arquitectura / Urbanismo / RNE</p>
+    <h1>Del desnivel a la <em>rampa</em>.</h1>
+    <p class="lead">Calcula la longitud que necesita una rampa o verifica si la tuya cumple el Reglamento Nacional de Edificaciones.<br>Peatonal (A.120) y de acceso a estacionamientos (A.010).</p>
+  </section>
+
+  <section class="card">
+    <div class="panel">
+      <nav class="tabs" role="tablist" aria-label="Tipo de rampa">
+        <button class="tab is-active" role="tab" data-tipo="peatonal" aria-selected="true"><span class="num">01</span> Rampa peatonal</button>
+        <button class="tab" role="tab" data-tipo="vehicular" aria-selected="false"><span class="num">02</span> Rampa vehicular</button>
+      </nav>
+
+      <div class="modo" role="group" aria-label="Modo">
+        <button class="chip is-active" data-modo="disenar">Diseñar · ¿qué longitud necesito?</button>
+        <button class="chip" data-modo="verificar">Verificar · ¿mi rampa cumple?</button>
+      </div>
+
+      <!-- ===== PEATONAL ===== -->
+      <form id="f-peatonal" class="form" autocomplete="off" onsubmit="return false">
+        <h2>Datos de la rampa</h2>
+
+        <label class="field">
+          <span class="lbl">Norma aplicable</span>
+          <select id="p-reg">
+            <option value="a010" selected>General · NT A.010, art. 21</option>
+            <option value="a120">Ruta accesible · NT A.120 (RM 075-2023)</option>
+          </select>
+        </label>
+
+        <div class="row">
+          <label class="field">
+            <span class="lbl">Altura total a cubrir (m)</span>
+            <input id="p-H" type="text" inputmode="decimal" placeholder="0.90" value="0.90">
+          </label>
+          <label class="field">
+            <span class="lbl" id="p-n-lbl">Cantidad de tramos</span>
+            <input id="p-n" type="text" inputmode="numeric" placeholder="automático">
+            <small class="hint" id="p-n-hint"></small>
+          </label>
+        </div>
+
+        <div id="p-verificar" hidden>
+          <div class="sub">Tramos de la rampa <span class="muted">· longitud en proyección horizontal</span></div>
+          <div id="p-tramos" class="tramos"></div>
+          <div class="row three">
+            <label class="field"><span class="lbl">Descanso entre tramos (m)</span><input id="p-desc" type="text" inputmode="decimal" placeholder="1.50"></label>
+            <label class="field"><span class="lbl">Ancho de la rampa (m)</span><input id="p-ancho" type="text" inputmode="decimal" placeholder="1.20"></label>
+            <label class="field"><span class="lbl">Pend. transversal (%)</span><input id="p-trans" type="text" inputmode="decimal" placeholder="opcional"></label>
+          </div>
+        </div>
+      </form>
+
+      <!-- ===== VEHICULAR ===== -->
+      <form id="f-vehicular" class="form" autocomplete="off" onsubmit="return false" hidden>
+        <h2>Datos de la rampa</h2>
+        <p class="note-inline">Accesos a sótanos, semisótanos y pisos superiores · NT A.010, art. 53.</p>
+
+        <div class="row">
+          <label class="field">
+            <span class="lbl">Altura total a cubrir (m)</span>
+            <input id="v-H" type="text" inputmode="decimal" placeholder="2.50" value="2.50">
+          </label>
+          <label class="field">
+            <span class="lbl">Pendiente de la rampa (%)</span>
+            <input id="v-pend" type="text" inputmode="decimal" placeholder="15" value="15">
+            <small class="hint">Máximo normativo: 15 %</small>
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="field">
+            <span class="lbl">Sentido de la rampa</span>
+            <select id="v-sentido">
+              <option value="desc" selected>Descendente · hacia sótano o semisótano</option>
+              <option value="asc">Ascendente · hacia piso superior</option>
+            </select>
+          </label>
+          <div></div>
+        </div>
+
+        <div class="row">
+          <label class="field">
+            <span class="lbl">Uso del estacionamiento</span>
+            <select id="v-uso">
+              <option value="residencial">Vivienda, oficinas y hospedaje</option>
+              <option value="comercio">Comercio y otros</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="lbl">Cantidad de vehículos</span>
+            <input id="v-nveh" type="text" inputmode="numeric" placeholder="30" value="30">
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="field">
+            <span class="lbl">Tramo de acceso: pendiente (%)</span>
+            <input id="v-accp" type="text" inputmode="decimal" placeholder="6" value="6">
+            <small class="hint">Primeros 3.00 m desde el límite de propiedad · máx. 6 %</small>
+          </label>
+          <label class="field" id="v-acclw">
+            <span class="lbl">Tramo de acceso: longitud (m)</span>
+            <input id="v-accl" type="text" inputmode="decimal" placeholder="3.00" value="3.00">
+          </label>
+        </div>
+
+        <div id="v-verificar" hidden>
+          <div class="row">
+            <label class="field"><span class="lbl">Longitud de la rampa (m)</span><input id="v-L" type="text" inputmode="decimal" placeholder="15.50"><small class="hint">Proyección horizontal, sin el tramo de acceso</small></label>
+            <label class="field"><span class="lbl">Ancho del ingreso (m)</span><input id="v-anchoing" type="text" inputmode="decimal" placeholder="3.00"><small class="hint">Entre paramentos</small></label>
+          </div>
+          <div class="row">
+            <label class="check"><input id="v-curva" type="checkbox"> La rampa tiene tramo curvo</label>
+            <label class="field" id="v-radiow" hidden><span class="lbl">Radio de giro al eje del carril (m)</span><input id="v-radio" type="text" inputmode="decimal" placeholder="5.00"></label>
+          </div>
+        </div>
+      </form>
+
+      <section id="resultado" class="resultado" aria-live="polite"></section>
+    </div>
+
+    <aside class="aside">
+      <p class="eyebrow small">Perfil de la rampa</p>
+      <div id="perfil" class="perfil"></div>
+      <h3>Una misma altura.<br>Distinto desarrollo.</h3>
+      <p class="aside-p" id="aside-nota"></p>
+      <dl class="norma-box">
+        <dt>Norma aplicada</dt>
+        <dd id="norma-aplicada"></dd>
+      </dl>
+    </aside>
+  </section>
+
+  <section class="explain">
+    <p class="eyebrow">Cómo se calcula</p>
+    <div class="formulas">
+      <div><span class="f">longitud horizontal = altura ÷ pendiente</span><p>Una pendiente de 8 % significa 0.08 m de subida por cada metro recorrido en horizontal.</p></div>
+      <div><span class="f">desarrollo = Σ tramos + descansos</span><p>En peatonal, cada tramo se rige por la pendiente que corresponde a <em>su</em> diferencia de nivel; los descansos se suman al desarrollo total.</p></div>
+      <div><span class="f">más tramos ≠ más largo</span><p>Dividir la altura en tramos de hasta 0.30 m permite usar 10 %, y a veces el desarrollo total baja aunque se sumen descansos.</p></div>
+    </div>
+  </section>
+
+  <section class="explain notas">
+    <p class="eyebrow">Criterios adoptados</p>
+    <ul>
+      <li>Los parámetros normativos están en <code>normas.js</code> con su fuente y artículo. Si la norma cambia, se edita ese archivo.</li>
+      <li><strong>A.120:</strong> el cuadro fija pendiente solo hasta 0.72 m de diferencia de nivel. Para alturas mayores se subdivide en tramos que no pasen de 0.72 m, con descansos de 1.50 m (art. 6-c y Gráfico 3d). El límite de 9.00 m se mide en proyección horizontal.</li>
+      <li><strong>A.010, art. 53.1-c:</strong> se interpreta que la rampa se inicia a 3.00 m del límite de propiedad, en un tramo de hasta 6 % que también aporta desnivel. Confirma esta lectura según tu caso.</li>
+      <li>Las longitudes se calculan sobre el desnivel entre pisos terminados. No incluyen espesores de pavimento ni acabados.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <div>
+    <strong>rampa.</strong> <span class="muted">Del desnivel a la rampa.</span>
+  </div>
+  <p>Herramienta de apoyo para el predimensionamiento. No reemplaza la verificación con el texto oficial del RNE ni el criterio profesional. Diseño en la línea de <a href="https://carloxmd.github.io/calculadora-escala/">escala.</a></p>
+</footer>
+
+<noscript><p class="nojs">Activa JavaScript para utilizar la calculadora.</p></noscript>
+<script src="normas.js"></script>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
