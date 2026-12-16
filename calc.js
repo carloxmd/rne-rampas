@@ -220,6 +220,106 @@
     return finalizar(checks, { desarrolloH, cubierta, anchoMin: min, norma });
   }
 
+
+  /* ---------- PENDIENTE SIMPLE (dos puntos y una distancia) ---------- */
+
+  const DEG = 180 / Math.PI;
+
+  /** Arma el resultado común a partir de cota inicial, desnivel con signo y distancia horizontal. */
+  function geometria(z1, dh, dH) {
+    const p = dH > 0 ? (dh / dH) * 100 : null;
+    return {
+      ok: true, z1, z2: z1 + dh, dh, dH,
+      dI: hyp(dh, dH),
+      pend: p,                                    // con signo: + asciende, − desciende
+      pendAbs: p == null ? null : Math.abs(p),
+      angulo: dH > 0 ? Math.atan(Math.abs(dh) / dH) * DEG : null,
+      relacion: Math.abs(dh) > EPS ? dH / Math.abs(dh) : null, // 1 : n
+      sentido: Math.abs(dh) <= EPS ? 'plano' : (dh > 0 ? 'asc' : 'desc')
+    };
+  }
+
+  /** Distancia ingresada → horizontal. medida: 'horiz' | 'incl' */
+  function aHorizontal(d, dh, medida) {
+    if (medida !== 'incl') return d;
+    if (d + EPS < Math.abs(dh)) return null;
+    return Math.sqrt(Math.max(0, d * d - dh * dh));
+  }
+
+  /** Modo pendiente: cotas inicial y final + distancia → pendiente. */
+  function pendienteDe({ z1, z2, d, medida }) {
+    if (z1 == null || z2 == null) return { ok: false, error: 'Ingresa la cota inicial y la cota final.' };
+    if (!(d > 0)) return { ok: false, error: 'Ingresa una distancia mayor a 0.' };
+    const dh = z2 - z1;
+    const dH = aHorizontal(d, dh, medida);
+    if (dH == null) return { ok: false, error: `La distancia inclinada (${d.toFixed(2)} m) no puede ser menor al desnivel (${Math.abs(dh).toFixed(2)} m).` };
+    if (!(dH > 0)) return { ok: false, error: 'La distancia horizontal resulta 0: el tramo sería vertical.' };
+    return geometria(z1, dh, dH);
+  }
+
+  /** Modo distancia: cotas inicial y final + pendiente → distancia horizontal necesaria. */
+  function distanciaPara({ z1, z2, pend }) {
+    if (z1 == null || z2 == null) return { ok: false, error: 'Ingresa la cota inicial y la cota final.' };
+    if (!(pend > 0)) return { ok: false, error: 'Ingresa una pendiente mayor a 0.' };
+    const dh = z2 - z1;
+    if (Math.abs(dh) <= EPS) return { ok: false, error: 'Las dos cotas son iguales: no hay desnivel que salvar.' };
+    return geometria(z1, dh, Math.abs(dh) / (pend / 100));
+  }
+
+  /** Modo cota: cota inicial + distancia + pendiente + sentido → cota final. */
+  function cotaFinal({ z1, d, pend, sentido, medida }) {
+    if (z1 == null) return { ok: false, error: 'Ingresa la cota inicial.' };
+    if (!(d > 0)) return { ok: false, error: 'Ingresa una distancia mayor a 0.' };
+    if (pend == null || pend < 0) return { ok: false, error: 'Ingresa la pendiente.' };
+    const t = pend / 100;
+    const dH = medida === 'incl' ? d / Math.sqrt(1 + t * t) : d;
+    const dh = dH * t * (sentido === 'desc' ? -1 : 1);
+    return geometria(z1, dh, dH);
+  }
+
+  /** Cotas en puntos intermedios cada `paso` metros (en proyección horizontal). */
+  function cotasIntermedias(g, paso, max = 60) {
+    if (!g || !g.ok || !(paso > 0) || !(g.dH > 0)) return [];
+    const n = Math.ceil(g.dH / paso - EPS);
+    if (n > max) return null; // demasiados puntos
+    const out = [];
+    for (let i = 0; i <= n; i++) {
+      const x = Math.min(i * paso, g.dH);
+      out.push({ x, z: g.z1 + g.dh * (x / g.dH) });
+    }
+    return out;
+  }
+
+  /**
+   * Contrasta una pendiente con los límites que ya usa la calculadora (normas.js).
+   * Supone un solo tramo continuo, sin descansos.
+   */
+  function compararUsos(g) {
+    const P = NORMAS.peatonal, V = NORMAS.vehicular.a010;
+    const p = g.pendAbs, h = Math.abs(g.dh), out = [];
+    const fila = (uso, max, cumple, detalle, ref) => out.push({ uso, max, cumple, detalle, ref });
+
+    fila('Rampa peatonal general', `${P.a010.tabla[0].pendiente} %`, p <= P.a010.tabla[0].pendiente + TOL_PEND,
+      '', P.a010.fuente);
+
+    const pm = pendienteMax(P.a120, h);
+    if (pm == null) {
+      fila('Rampa en ruta accesible', `hasta ${hMaxTramo(P.a120).toFixed(2)} m por tramo`, false,
+        `Un solo tramo no puede salvar ${h.toFixed(2)} m: hay que dividir con descansos (usa la pestaña 01).`, P.a120.fuente);
+    } else {
+      const okP = p <= pm + TOL_PEND, okL = g.dH <= P.a120.tramoMaxHoriz + TOL_LONG;
+      fila('Rampa en ruta accesible', `${pm} % para ${h.toFixed(2)} m`, okP && okL,
+        !okL ? `El tramo mide ${g.dH.toFixed(2)} m y el máximo sin descanso es ${P.a120.tramoMaxHoriz.toFixed(2)} m.` : '',
+        P.a120.fuente);
+    }
+
+    fila('Rampa vehicular (sótanos y estacionamientos)', `${V.pendienteMax} %`, p <= V.pendienteMax + TOL_PEND, '', V.fuente + ' (c)');
+    fila('Tramo de acceso vehicular (primeros 3.00 m)', `${V.accesoPendMax} %`, p <= V.accesoPendMax + TOL_PEND, '', V.fuente + ' (c)');
+    fila('Pendiente transversal de rampa accesible', `menor a ${P.a120.transversalMax} %`, p < P.a120.transversalMax,
+      '', P.a120.fuente + ' (e)');
+    return out;
+  }
+
   /* ---------- común ---------- */
 
   function finalizar(checks, extra) {
@@ -231,6 +331,7 @@
   return {
     NORMAS, r2,
     pendienteMax, nMinimoTramos, disenarPeatonal, verificarPeatonal,
-    anchoIngresoMin, disenarVehicular, verificarVehicular
+    anchoIngresoMin, disenarVehicular, verificarVehicular,
+    pendienteDe, distanciaPara, cotaFinal, cotasIntermedias, compararUsos
   };
 });

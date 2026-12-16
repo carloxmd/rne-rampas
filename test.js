@@ -31,4 +31,16 @@ eq('ancho 41', R.anchoIngresoMin(vh,'residencial',41), 3.25); eq('ancho 100', R.
 dv = R.disenarVehicular(vh,{H:2.5,pend:16,uso:'residencial',nVeh:30}); eq('veh pend 16 error', dv.ok?1:0, 0);
 let vv = R.verificarVehicular(vh,{H:2.5,pend:15,L:15.47,accL:3,accPend:6,uso:'residencial',nVeh:30,anchoIng:3.0}); eq('veh verif cumple', vv.cumple?1:0, 1);
 vv = R.verificarVehicular(vh,{H:2.5,pend:18,L:15,accL:2,accPend:8,uso:'comercio',nVeh:50,anchoIng:4,curva:true,radio:4}); console.log(vv.checks.filter(c=>c.estado==='fail').map(c=>c.titulo)); eq('veh incumple', vv.incumple?1:0, 1);
+// pendiente simple
+let g = R.pendienteDe({z1:100, z2:100.45, d:6, medida:'horiz'}); eq('simple pend', g.pend, 7.5); eq('simple ang', g.angulo, Math.atan(0.075)*180/Math.PI); eq('simple 1:n', g.relacion, 6/0.45);
+g = R.pendienteDe({z1:0, z2:-0.6, d:10, medida:'horiz'}); eq('simple desc', g.pend, -6); eq('simple desc abs', g.pendAbs, 6);
+g = R.pendienteDe({z1:0, z2:3, d:5, medida:'incl'}); eq('simple incl dH', g.dH, 4); eq('simple incl pend', g.pend, 75);
+g = R.pendienteDe({z1:0, z2:3, d:2, medida:'incl'}); eq('simple incl < dh error', g.ok?1:0, 0);
+g = R.distanciaPara({z1:-3, z2:0, pend:15}); eq('simple dist', g.dH, 20);
+g = R.cotaFinal({z1:100, d:12.5, pend:8, sentido:'desc', medida:'horiz'}); eq('simple cota', g.z2, 99);
+g = R.cotaFinal({z1:0, d:5, pend:75, sentido:'asc', medida:'incl'}); eq('simple cota incl', g.z2, 3);
+g = R.pendienteDe({z1:100, z2:100.45, d:6, medida:'horiz'});
+let pts = R.cotasIntermedias(g, 2.5); eq('intermedias n', pts.length, 4); eq('intermedia 2', pts[1].z, 100.1875); eq('intermedia fin', pts[3].z, 100.45);
+let u = R.compararUsos(g); eq('usos a010', u[0].cumple?1:0, 1); eq('usos a120 (0.45 m -> 8%)', u[1].cumple?1:0, 1); eq('usos acceso 6%', u[3].cumple?1:0, 0);
+u = R.compararUsos(R.pendienteDe({z1:0, z2:0.8, d:12, medida:'horiz'})); eq('usos a120 h>0.72', u[1].cumple?1:0, 0);
 console.log(fails? 'FALLAS: '+fails : 'TODO OK'); process.exit(fails?1:0);
