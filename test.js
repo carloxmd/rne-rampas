@@ -41,6 +41,4 @@ g = R.cotaFinal({z1:100, d:12.5, pend:8, sentido:'desc', medida:'horiz'}); eq('s
 g = R.cotaFinal({z1:0, d:5, pend:75, sentido:'asc', medida:'incl'}); eq('simple cota incl', g.z2, 3);
 g = R.pendienteDe({z1:100, z2:100.45, d:6, medida:'horiz'});
 let pts = R.cotasIntermedias(g, 2.5); eq('intermedias n', pts.length, 4); eq('intermedia 2', pts[1].z, 100.1875); eq('intermedia fin', pts[3].z, 100.45);
-let u = R.compararUsos(g); eq('usos a010', u[0].cumple?1:0, 1); eq('usos a120 (0.45 m -> 8%)', u[1].cumple?1:0, 1); eq('usos acceso 6%', u[3].cumple?1:0, 0);
-u = R.compararUsos(R.pendienteDe({z1:0, z2:0.8, d:12, medida:'horiz'})); eq('usos a120 h>0.72', u[1].cumple?1:0, 0);
 console.log(fails? 'FALLAS: '+fails : 'TODO OK'); process.exit(fails?1:0);

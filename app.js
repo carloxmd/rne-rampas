@@ -354,7 +354,7 @@
     $('s-pw').hidden = m === 'pend';
     $('s-medw').hidden = m === 'dist';
 
-    $('norma-aplicada').textContent = 'Cálculo geométrico. Los límites de comparación salen de NT A.010 (arts. 21 y 53.1) y NT A.120 (art. 6), los mismos que usan las pestañas 01 y 02.';
+    $('norma-aplicada').textContent = 'Cálculo geométrico, sin verificación normativa. Para evaluar una rampa según el RNE usa las pestañas 01 y 02.';
     $('aside-nota').textContent = 'La pendiente se expresa de tres formas equivalentes: en porcentaje (desnivel por cada 100 m horizontales), en grados y como relación 1:n (n metros horizontales por cada metro de desnivel).';
 
     const z1 = readSigned('s-z1');
@@ -390,7 +390,7 @@
     ];
     else if (m === 'dist') big = [
       { k: 'Distancia horizontal necesaria', v: fmt(g.dH), u: ' m' },
-      { k: 'Sobre la superficie', v: fmt(g.dI), u: ' m', sm: true },
+      { k: 'Longitud inclinada', v: fmt(g.dI), u: ' m', sm: true },
       { k: 'Desnivel', v: fmt(Math.abs(g.dh)), u: ' m', sm: true }
     ];
     else big = [
@@ -406,17 +406,9 @@
       `<tr><td>Cota final (B)</td><td class="n">${fmt(g.z2)} m</td></tr>` +
       `<tr><td>Desnivel</td><td class="n">${g.dh >= 0 ? '+' : '−'}${fmt(Math.abs(g.dh))} m</td></tr>` +
       `<tr><td>Distancia horizontal</td><td class="n">${fmt(g.dH)} m</td></tr>` +
-      `<tr><td>Distancia sobre la superficie</td><td class="n">${fmt(g.dI)} m</td></tr>` +
+      `<tr><td>Longitud inclinada (medida sobre la pendiente)</td><td class="n">${fmt(g.dI)} m</td></tr>` +
       `<tr><td>Pendiente</td><td class="n">${fmt(g.pendAbs)} % · ${fmt(g.angulo)}°</td></tr>` +
       '</tbody></table>';
-
-    if (g.sentido !== 'plano') {
-      const usos = R.compararUsos(g);
-      html += '<div class="sec-title">¿Para qué uso sirve esta pendiente?</div>' +
-        '<table class="t"><thead><tr><th>Uso</th><th class="n">Máximo</th><th class="n">Estado</th></tr></thead><tbody>' +
-        usos.map((u) => `<tr class="${u.cumple ? '' : 'no'}"><td>${u.uso}${u.detalle ? `<br><small class="muted">${u.detalle}</small>` : ''}<br><small class="muted">${u.ref}</small></td><td class="n">${u.max}</td><td class="n"><span class="tag ${u.cumple ? 'ok' : 'fail'}">${u.cumple ? 'Cumple' : 'No cumple'}</span></td></tr>`).join('') +
-        '</tbody></table><p class="eq" style="margin-top:-6px">Comparación como un solo tramo continuo, sin descansos. Para diseñar o verificar la rampa completa usa las pestañas 01 y 02.</p>';
-    }
 
     if (paso != null) {
       const pts = R.cotasIntermedias(g, paso);
@@ -429,7 +421,7 @@
     }
 
     const notas = [];
-    if (medida === 'incl' && m !== 'dist') notas.push('La distancia ingresada se midió sobre la superficie; la pendiente se calcula con su proyección horizontal.');
+    if (medida === 'incl' && m !== 'dist') notas.push('La distancia ingresada se midió sobre la pendiente (longitud inclinada); la pendiente se calcula con su proyección horizontal.');
     if (g.pendAbs != null && g.pendAbs > 100) notas.push('Pendiente mayor a 100 % (más de 45°): revisa los datos, el tramo es más alto que largo.');
     res.innerHTML = html + notasHTML(notas);
   }

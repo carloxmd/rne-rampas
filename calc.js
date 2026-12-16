@@ -290,35 +290,6 @@
     return out;
   }
 
-  /**
-   * Contrasta una pendiente con los límites que ya usa la calculadora (normas.js).
-   * Supone un solo tramo continuo, sin descansos.
-   */
-  function compararUsos(g) {
-    const P = NORMAS.peatonal, V = NORMAS.vehicular.a010;
-    const p = g.pendAbs, h = Math.abs(g.dh), out = [];
-    const fila = (uso, max, cumple, detalle, ref) => out.push({ uso, max, cumple, detalle, ref });
-
-    fila('Rampa peatonal general', `${P.a010.tabla[0].pendiente} %`, p <= P.a010.tabla[0].pendiente + TOL_PEND,
-      '', P.a010.fuente);
-
-    const pm = pendienteMax(P.a120, h);
-    if (pm == null) {
-      fila('Rampa en ruta accesible', `hasta ${hMaxTramo(P.a120).toFixed(2)} m por tramo`, false,
-        `Un solo tramo no puede salvar ${h.toFixed(2)} m: hay que dividir con descansos (usa la pestaña 01).`, P.a120.fuente);
-    } else {
-      const okP = p <= pm + TOL_PEND, okL = g.dH <= P.a120.tramoMaxHoriz + TOL_LONG;
-      fila('Rampa en ruta accesible', `${pm} % para ${h.toFixed(2)} m`, okP && okL,
-        !okL ? `El tramo mide ${g.dH.toFixed(2)} m y el máximo sin descanso es ${P.a120.tramoMaxHoriz.toFixed(2)} m.` : '',
-        P.a120.fuente);
-    }
-
-    fila('Rampa vehicular (sótanos y estacionamientos)', `${V.pendienteMax} %`, p <= V.pendienteMax + TOL_PEND, '', V.fuente + ' (c)');
-    fila('Tramo de acceso vehicular (primeros 3.00 m)', `${V.accesoPendMax} %`, p <= V.accesoPendMax + TOL_PEND, '', V.fuente + ' (c)');
-    fila('Pendiente transversal de rampa accesible', `menor a ${P.a120.transversalMax} %`, p < P.a120.transversalMax,
-      '', P.a120.fuente + ' (e)');
-    return out;
-  }
 
   /* ---------- común ---------- */
 
@@ -332,6 +303,6 @@
     NORMAS, r2,
     pendienteMax, nMinimoTramos, disenarPeatonal, verificarPeatonal,
     anchoIngresoMin, disenarVehicular, verificarVehicular,
-    pendienteDe, distanciaPara, cotaFinal, cotasIntermedias, compararUsos
+    pendienteDe, distanciaPara, cotaFinal, cotasIntermedias
   };
 });

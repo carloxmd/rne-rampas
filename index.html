@@ -154,12 +154,12 @@
         <div class="row">
           <label class="field">
             <span class="lbl">Cota inicial (m)</span>
-            <input id="s-z1" type="text" inputmode="decimal" placeholder="100.00" value="100.00">
+            <input id="s-z1" type="text" inputmode="decimal" placeholder="0.00" value="0.00">
             <small class="hint">Admite valores negativos (p. ej. −3.00 en sótano)</small>
           </label>
           <label class="field" id="s-z2w">
             <span class="lbl">Cota final (m)</span>
-            <input id="s-z2" type="text" inputmode="decimal" placeholder="100.45" value="100.45">
+            <input id="s-z2" type="text" inputmode="decimal" placeholder="0.30" value="0.30">
           </label>
           <label class="field" id="s-sentw" hidden>
             <span class="lbl">Sentido</span>
@@ -173,7 +173,7 @@
         <div class="row">
           <label class="field" id="s-dw">
             <span class="lbl">Distancia entre puntos (m)</span>
-            <input id="s-d" type="text" inputmode="decimal" placeholder="6.00" value="6.00">
+            <input id="s-d" type="text" inputmode="decimal" placeholder="3.00" value="3.00">
           </label>
           <label class="field" id="s-pw" hidden>
             <span class="lbl">Pendiente (%)</span>
@@ -183,7 +183,7 @@
             <span class="lbl">La distancia se midió</span>
             <select id="s-med">
               <option value="horiz" selected>En proyección horizontal (plano)</option>
-              <option value="incl">Sobre la superficie inclinada (cinta)</option>
+              <option value="incl">Sobre la pendiente (longitud inclinada)</option>
             </select>
           </label>
         </div>
