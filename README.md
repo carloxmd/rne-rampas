@@ -1,6 +1,11 @@
 # rampa. — Calculadora de rampas según el RNE
 
-Aplicativo web estático (HTML + CSS + JS, sin dependencias) para **diseñar** (¿qué longitud necesito?) o **verificar** (¿mi rampa cumple?) rampas peatonales y vehiculares.
+Aplicativo web estático (HTML + CSS + JS, sin dependencias) para **diseñar** (¿qué longitud necesito?) o **verificar** (¿mi rampa cumple?) rampas peatonales y vehiculares, y para calcular la **pendiente simple** entre dos puntos.
+
+## Pestañas
+1. **Rampa peatonal** — A.010 art. 21 (por defecto) o A.120. Modos diseñar y verificar.
+2. **Rampa vehicular** — accesos a sótanos y estacionamientos, A.010 art. 53.1. Modos diseñar y verificar.
+3. **Pendiente simple** — cálculo geométrico sin verificación normativa: pendiente (con cotas y distancia), distancia necesaria (con cotas y pendiente) o cota final (con cota inicial, distancia y pendiente). Resultado en %, grados y relación 1:n; acepta distancia horizontal o inclinada y genera cotas intermedias para replanteo.
 
 ## Normas incluidas
 - **NT A.120** Accesibilidad Universal en Edificaciones, art. 6 (modificada por RM N° 075-2023-VIVIENDA): pendiente según desnivel del tramo (10 % hasta 0.30 m; 8 % hasta 0.72 m), tramo máximo 9.00 m, descanso 1.50 m, ancho mínimo 1.00 m, pendiente transversal < 2 %.
